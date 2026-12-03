@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.2
+
+### Cambiado
+- **Comprobante de estipendio rediseñado** según el modelo entregado (imagen): encabezado con logo circular, nombre de la parroquia, «Comprobante de estipendio», dirección y contacto, y número `EST-000000` en recuadro; bloque «Responsable / Cliente» con iconos (nombre, identificación, teléfono, dirección, fecha de registro); bloque con tipo de estipendio, fecha en que se realizará y «Mención o petición» resaltada; pie con «Registrado por … | fecha y hora», línea «Recibido por» y recuadro «Valor recibido».
+- Sigue ocupando como máximo media hoja carta (dos por hoja) y se imprime con colores en el listado de ingresos y en el reporte de estipendios (mismo componente `StipendReceipt`).
+
 ## 1.2.0
 
 ### Agregado
