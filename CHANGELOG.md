@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.5.0
+
+### Nuevo
+- **Consecutivo de comprobantes configurable** (Parroquia → «Consecutivo de comprobantes», solo sacerdote y administrador). Se define el consecutivo inicial; el siguiente comprobante es el mayor entre ese inicial y el último emitido + 1.
+- Si ya existen ingresos, se pide la **fecha desde la que se actualizan** y, antes de renumerar, un resumen para **confirmar** (cuántos ingresos, de qué rango a qué rango, cuántos en períodos cerrados). Los anteriores a la fecha conservan su número; el inicial debe superar el último de ellos.
+- API: `GET /receipts/settings`, `POST /receipts/preview`, `PUT /receipts/settings` (exige `confirm: true` si hay ingresos que renumerar).
+
+### Cambiado
+- El número del comprobante deja de ser el `id` de la base de datos: ahora es `incomes.receipt_no` (índice único). La migración conserva los números actuales (receipt_no = id).
+
+## 1.4.3
+
+### Mejorado
+- **Ingresos y egresos**: la descripción se acorta a 2 líneas en la tabla; el botón del ojo (y «Ver completo» en descripciones largas) abre un modal con todo el detalle del registro, incluida la descripción completa, con opción de imprimir.
+- **Paginación** en el listado (10/25/50/100 filas, anterior/siguiente y números de página). El total del período sigue sumando todos los registros, no solo los de la página.
+- Nuevos componentes reutilizables `Modal` y `Pagination` en `components/ui`.
+
+## 1.4.2
+
+### Cambiado
+- **Comprobante de estipendio rediseñado** según el modelo entregado (imagen): encabezado con logo circular, nombre de la parroquia, «Comprobante de estipendio», dirección y contacto, y número `EST-000000` en recuadro; bloque «Responsable / Cliente» con iconos (nombre, identificación, teléfono, dirección, fecha de registro); bloque con tipo de estipendio, fecha en que se realizará y «Mención o petición» resaltada; pie con «Registrado por … | fecha y hora», línea «Recibido por» y recuadro «Valor recibido».
+- Sigue ocupando como máximo media hoja carta (dos por hoja) y se imprime con colores en el listado de ingresos y en el reporte de estipendios (mismo componente `StipendReceipt`).
+
 ## 1.2.0
 
 ### Agregado

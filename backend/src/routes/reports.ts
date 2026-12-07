@@ -66,7 +66,7 @@ reportsRouter.get("/stipends", async (req, res) => {
             c.name AS "categoryName", m.description, m.amount,
             (c.has_default_amount AND NOT c.default_amount_editable) AS "fixedAmount", TRUE AS "usesDate",
             m.responsible_name AS responsible, m.address, m.id_type AS "idType", m.id_number AS "idNumber",
-            m.contact_phone AS phone, m.email, m.created_at AS "createdAt", COALESCE(u.name, u.email) AS "registeredBy"
+            m.contact_phone AS phone, m.email, m.receipt_no AS "receiptNo", m.created_at AS "createdAt", COALESCE(u.name, u.email) AS "registeredBy"
        FROM incomes m JOIN income_types t ON t.id = m.income_type_id JOIN income_categories c ON c.id = t.category_id
        LEFT JOIN users u ON u.id = m.created_by
       WHERE c.code = 'ESTIPENDIO' AND ($1::date IS NULL OR ${field} >= $1) AND ($2::date IS NULL OR ${field} <= $2)

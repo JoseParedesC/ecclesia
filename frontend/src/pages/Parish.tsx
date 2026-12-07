@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import { PageHeader } from "../components/layout/PageHeader";
 import { Alert, Button, Card, CardBody, CardHeader, Spinner } from "../components/ui";
+import { ReceiptNumbering } from "../features/receipts/ReceiptNumbering";
 import { useParish } from "../parish";
 
 export const PARISH_WRITE_ROLES = ["sacerdote", "administrador"];
@@ -49,6 +50,7 @@ export default function Parish() {
           </CardBody>
         </Card>
       )}
+      {canEdit && <ReceiptNumbering />}
     </>
   );
 }

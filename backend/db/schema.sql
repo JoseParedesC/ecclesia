@@ -136,6 +136,18 @@ CREATE TABLE IF NOT EXISTS parish (
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Consecutivo de comprobantes de ingreso (EST-000001...). Los ingresos existentes conservan su número actual (= id).
+CREATE TABLE IF NOT EXISTS receipt_settings (
+  id         SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  start_no   INTEGER NOT NULL DEFAULT 1 CHECK (start_no >= 1),   -- consecutivo inicial: piso para los nuevos comprobantes
+  updated_by INT REFERENCES users(id),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+INSERT INTO receipt_settings (id) VALUES (1) ON CONFLICT DO NOTHING;
+ALTER TABLE incomes ADD COLUMN IF NOT EXISTS receipt_no INTEGER;
+UPDATE incomes SET receipt_no = id WHERE receipt_no IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS incomes_receipt_no ON incomes (receipt_no);
+
 -- Datos iniciales de ejemplo (editables desde la pantalla de Maestros)
 -- v1.1: si el tipo de ejemplo sigue intacto, se renombra; si el usuario ya lo personalizó, no se toca
 UPDATE income_types SET code = 'EST-MISA', name = 'Estipendio de misa'

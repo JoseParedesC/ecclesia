@@ -1,14 +1,21 @@
-import { Pencil, Printer, ReceiptText, Trash2 } from "lucide-react";
-import { Badge, Button, EmptyState, Table, TableWrap, Td, Th, Tr } from "../../components/ui";
+import { Eye, Pencil, Printer, ReceiptText, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Badge, Button, EmptyState, Modal, Table, TableWrap, Td, Th, Tr } from "../../components/ui";
 import { money } from "../../format";
 import type { Movement } from "../../types";
 
 interface Props { rows: Movement[]; isIncome: boolean; onEdit: (m: Movement) => void; onDelete: (m: Movement) => void; onPrint?: (m: Movement) => void }
 
+const Detail = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <div><dt className="text-[11px] font-semibold uppercase tracking-wider text-muted">{label}</dt><dd className="mt-0.5 break-words text-sm">{children || "—"}</dd></div>
+);
+
 export function MovementsTable({ rows, isIncome, onEdit, onDelete, onPrint }: Props) {
+  const [detail, setDetail] = useState<Movement | null>(null);
   if (!rows.length)
     return <TableWrap><EmptyState icon={ReceiptText} title="Sin registros">No hay movimientos para el período y la búsqueda elegidos.</EmptyState></TableWrap>;
   return (
+    <>
     <TableWrap>
       <Table>
         <thead>
@@ -34,10 +41,16 @@ export function MovementsTable({ rows, isIncome, onEdit, onDelete, onPrint }: Pr
                 {m.email && <p className="text-xs">{m.email}</p>}
                 {m.address && <p className="max-w-[12rem] text-xs">{m.address}</p>}
               </Td>
-              <Td className="max-w-xs text-muted">{m.description ?? "—"}</Td>
+              <Td className="max-w-[16rem] text-muted">
+                {m.description ? <p className="line-clamp-2 break-words" title="Ver descripción completa">{m.description}</p> : "—"}
+                {m.description && m.description.length > 70 && (
+                  <button type="button" onClick={() => setDetail(m)} className="mt-0.5 text-xs font-semibold text-primary_ hover:underline">Ver completo</button>
+                )}
+              </Td>
               <Td className="whitespace-nowrap text-right font-medium tabular-nums">{money(m.amount)} {m.fixedAmount && <span className="ml-1 text-xs text-muted">(fijo)</span>}</Td>
               <Td>
                 <div className="flex justify-end gap-1">
+                  <Button size="sm" variant="ghost" aria-label={`Ver detalle de ${m.typeName}`} title="Ver detalle completo" onClick={() => setDetail(m)}><Eye className="h-3.5 w-3.5" /></Button>
                   {onPrint && (
                     <Button size="sm" variant="ghost" aria-label={`Imprimir comprobante de ${m.typeName}`} title="Imprimir comprobante (media hoja carta)" onClick={() => onPrint(m)}><Printer className="h-3.5 w-3.5" /></Button>
                   )}
@@ -54,5 +67,31 @@ export function MovementsTable({ rows, isIncome, onEdit, onDelete, onPrint }: Pr
         </tbody>
       </Table>
     </TableWrap>
+    <Modal
+      open={detail !== null} onClose={() => setDetail(null)} size="lg"
+      title={detail ? `${detail.typeName} · ${money(detail.amount)}` : ""}
+      footer={detail && onPrint ? <Button variant="secondary" onClick={() => onPrint(detail)}><Printer className="h-4 w-4" />Imprimir</Button> : undefined}
+    >
+      {detail && (
+        <div className="space-y-4">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+            <Detail label="Fecha">{detail.date}</Detail>
+            {detail.usesDate && <Detail label="Fecha asociada">{detail.eventDate}</Detail>}
+            <Detail label="Categoría">{detail.categoryName}</Detail>
+            <Detail label="Monto">{money(detail.amount)}{detail.fixedAmount ? " (fijo)" : ""}</Detail>
+            <Detail label="Responsable">{detail.responsible}</Detail>
+            <Detail label="Identificación">{detail.idType ? `${detail.idType} ${detail.idNumber ?? ""}` : null}</Detail>
+            <Detail label="Teléfono">{detail.phone}</Detail>
+            <Detail label="Correo">{detail.email}</Detail>
+            <div className="col-span-2"><Detail label="Dirección">{detail.address}</Detail></div>
+          </dl>
+          <div className="rounded-lg border border-line bg-mist/60 p-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Descripción</p>
+            <p className="mt-1 whitespace-pre-wrap break-words text-sm">{detail.description || "—"}</p>
+          </div>
+        </div>
+      )}
+    </Modal>
+    </>
   );
 }

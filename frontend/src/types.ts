@@ -31,7 +31,7 @@ export interface Movement {
   /** Datos del responsable (los registros anteriores a esta versión pueden venir vacíos). */
   responsible: string | null; address: string | null; idType: IdType | null; idNumber: string | null;
   phone: string | null; email: string | null;
-  createdAt: string | null; registeredBy: string | null;
+  receiptNo: number | null; createdAt: string | null; registeredBy: string | null;
 }
 export interface CategoryTotal { code: string; name: string; count: number; total: number }
 export interface Totals {
@@ -50,7 +50,7 @@ export interface ReportRow {
 export interface StipendReceiptData {
   id: number; typeName: string; date: string; eventDate: string | null; description: string | null; amount: number;
   responsible: string | null; address: string | null; idType: IdType | null; idNumber: string | null;
-  phone: string | null; email: string | null; createdAt: string | null; registeredBy: string | null;
+  phone: string | null; email: string | null; receiptNo: number | null; createdAt: string | null; registeredBy: string | null;
 }
 export interface ReportTotals { count: number; total: number; byCategory: { code: string; name: string; count: number; total: number }[] }
 export interface StipendsResult { rows: StipendReceiptData[]; totals: ReportTotals }
@@ -59,4 +59,10 @@ export interface Consolidado {
   period: Period; incomes: ReportRow[]; expenses: ReportRow[];
   incomeCategories: { code: string; name: string; usesDate: boolean }[]; expenseCategories: { code: string; name: string; usesDate: boolean }[];
   totals: Totals;
+}
+
+export interface ReceiptSettings { start: number; incomeCount: number; lastNo: number | null; nextNo: number; firstDate: string | null; lastDate: string | null }
+export interface ReceiptPreview {
+  totalIncomes: number; affected: number; affectedClosed: number; maxBefore: number | null;
+  firstOld: number | null; lastOld: number | null; firstNew: number | null; lastNew: number | null;
 }

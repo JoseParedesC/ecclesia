@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api, send } from "../api";
 import { PageHeader } from "../components/layout/PageHeader";
-import { Alert, Button, Input, Select, useConfirm, useToast } from "../components/ui";
+import { Alert, Button, Input, Pagination, Select, useConfirm, useToast } from "../components/ui";
 import { MovementsTable } from "../features/movements/MovementsTable";
 import { receiptNumber } from "../features/stipends/StipendReceipt";
 import { money, periodLabel } from "../format";
@@ -27,6 +27,8 @@ export default function Movements({ kind }: { kind: "incomes" | "expenses" }) {
   const [query, setQuery] = useState("");
   const [typeId, setTypeId] = useState("");
   const [error, setError] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const periodId = params.get("period") ? Number(params.get("period")) : null;
   const period = periods.find((p) => p.id === periodId) ?? null;
@@ -56,6 +58,11 @@ export default function Movements({ kind }: { kind: "incomes" | "expenses" }) {
     api<Movement[]>(`/${kind}?${q}`).then(setRows).catch((e) => setError(e.message));
   }, [kind, periodId, query, typeId]);
   useEffect(load, [load]);
+  // Al cambiar período, búsqueda, tipo o tamaño de página se vuelve a la primera página
+  useEffect(() => setPage(1), [periodId, query, typeId, pageSize, kind]);
+  const lastPage = Math.max(1, Math.ceil(rows.length / pageSize));
+  const current = Math.min(page, lastPage); // p. ej. tras eliminar el último registro de la última página
+  const visible = rows.slice((current - 1) * pageSize, current * pageSize);
 
   async function remove(m: Movement) {
     const ok = await confirm({ title: "Eliminar registro", message: `Se eliminará ${m.typeName} por ${money(m.amount)}. Esta acción no se puede deshacer.`, confirmLabel: "Eliminar", tone: "danger" });
@@ -95,7 +102,8 @@ export default function Movements({ kind }: { kind: "incomes" | "expenses" }) {
             {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </Select>
         </div>
-        <MovementsTable rows={rows} isIncome={isIncome} onDelete={remove} onPrint={(m) => void printStipendReceipts([m], parish, `Estipendio ${receiptNumber(m.id)}`)} onEdit={(m) => navigate(`${base}/${m.id}/edit`)} />
+        <MovementsTable rows={visible} isIncome={isIncome} onDelete={remove} onPrint={(m) => void printStipendReceipts([m], parish, `Estipendio ${receiptNumber(m)}`)} onEdit={(m) => navigate(`${base}/${m.id}/edit`)} />
+        {rows.length > 0 && <Pagination page={current} pageSize={pageSize} total={rows.length} onPage={setPage} onPageSize={setPageSize} />}
       </div>
     </>
   );

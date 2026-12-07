@@ -5,6 +5,7 @@ import { pool, tx } from "../db.js";
 import { HttpError } from "../errors.js";
 import { KINDS, type Kind } from "../kinds.js";
 import { todayISO } from "../services/dates.js";
+import { nextReceiptNo } from "../services/receipts.js";
 import { requireOpenPeriodForDate } from "../services/periods.js";
 import { refineIdNumber, responsibleShape } from "../services/responsible.js";
 
@@ -30,7 +31,7 @@ export function movementsRouter(kind: Kind) {
       c.name AS "categoryName", c.has_default_amount AS "hasDefaultAmount", c.default_amount_editable AS "defaultAmountEditable", c.uses_date AS "usesDate", c.date_required AS "dateRequired", t.default_amount AS "defaultAmount", (c.has_default_amount AND NOT c.default_amount_editable) AS "fixedAmount", t.account_code AS "accountCode", m.date, m.amount, m.description,
       ${intentionSel} AS "eventDate", m.period_id AS "periodId", p.status AS "periodStatus",
       m.responsible_name AS "responsible", m.address, m.id_type AS "idType", m.id_number AS "idNumber",
-      m.contact_phone AS "phone", m.email, m.created_at AS "createdAt", COALESCE(u.name, u.email) AS "registeredBy"
+      m.contact_phone AS "phone", m.email, ${kind === "income" ? "m.receipt_no" : "NULL::int"} AS "receiptNo", m.created_at AS "createdAt", COALESCE(u.name, u.email) AS "registeredBy"
     FROM ${k.mov} m JOIN ${k.type} t ON t.id = m.${k.fk} JOIN ${k.cat} c ON c.id = t.category_id
     JOIN periods p ON p.id = m.period_id LEFT JOIN users u ON u.id = m.created_by`;
 
@@ -129,7 +130,8 @@ export function movementsRouter(kind: Kind) {
       const date = movementDate(b);
       const periodId = await requireOpenPeriodForDate(c, date);
       const n = await normalize(c, b, true);
-      const data = { ...columns(b, periodId, date, n), created_by: req.user!.id };
+      const data: Record<string, unknown> = { ...columns(b, periodId, date, n), created_by: req.user!.id };
+      if (kind === "income") data.receipt_no = await nextReceiptNo(c);
       const cols = Object.keys(data);
       const { rows } = await c.query(
         `INSERT INTO ${k.mov} (${cols.join(",")}) VALUES (${cols.map((_, i) => `$${i + 1}`).join(",")}) RETURNING id`,

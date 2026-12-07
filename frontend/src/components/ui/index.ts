@@ -13,3 +13,5 @@ export * from "./confirm";
 export * from "./toast";
 export * from "./Switch";
 export * from "./Collapse";
+export * from "./Modal";
+export * from "./Pagination";
