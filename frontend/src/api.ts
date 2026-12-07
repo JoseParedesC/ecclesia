@@ -25,7 +25,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return res.status === 204 ? (undefined as T) : res.json();
 }
 
-export const send = <T,>(path: string, method: "POST" | "PATCH" | "DELETE", body?: unknown) =>
+export const send = <T,>(path: string, method: "POST" | "PUT" | "PATCH" | "DELETE", body?: unknown) =>
   api<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
 
 /** Descarga un archivo protegido (necesita el token, por eso no es un simple <a href>). */
