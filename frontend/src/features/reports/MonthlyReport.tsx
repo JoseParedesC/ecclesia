@@ -45,7 +45,7 @@ export function MonthlyReport() {
   return (
     <div className="space-y-5">
       <FilterBar onRun={() => run()} onPrint={() => printReport(`Consolidado ${p?.year}-${pad(p?.month ?? 0)}`)} loading={loading} canPrint={!!data} error={error}>
-        <Select label="Mes" value={periodId} onChange={(e) => setPeriodId(e.target.value)} className="w-56">
+        <Select label="Mes" value={periodId} onChange={(e) => setPeriodId(e.target.value)} className="w-full sm:w-56">
           {periods.map((x) => <option key={x.id} value={x.id}>{periodLabel(x)} · {x.status === "OPEN" ? "abierto" : "cerrado"}</option>)}
         </Select>
         {p && <Button onClick={() => download(`/periods/${p.id}/consolidado.csv`, `consolidado-${p.year}-${pad(p.month)}.csv`)}><Download className="h-4 w-4" aria-hidden="true" />CSV</Button>}

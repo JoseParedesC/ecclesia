@@ -110,7 +110,7 @@ export function ReceiptNumbering() {
         {loadError && <Alert tone="error">{loadError} <button className="font-semibold underline" onClick={() => void load()}>Reintentar</button></Alert>}
         {settings && (
           <>
-            <div className="grid gap-4 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               <Item label="Inicial configurado">{fmtNo(settings.start)}</Item>
               <Item label="Último emitido">{fmtNo(settings.lastNo)}</Item>
               <Item label="Siguiente comprobante">{fmtNo(settings.nextNo)}</Item>

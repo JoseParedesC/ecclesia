@@ -1,6 +1,6 @@
 import { Eye, Pencil, Printer, ReceiptText, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { Badge, Button, EmptyState, Modal, Table, TableWrap, Td, Th, Tr } from "../../components/ui";
+import { Badge, Button, EmptyState, Modal, Table, TableWrap, Td, TdActions, Th, ThActions, Tr } from "../../components/ui";
 import { money } from "../../format";
 import type { Movement } from "../../types";
 
@@ -12,15 +12,51 @@ const Detail = ({ label, children }: { label: string; children: React.ReactNode 
 
 export function MovementsTable({ rows, isIncome, onEdit, onDelete, onPrint }: Props) {
   const [detail, setDetail] = useState<Movement | null>(null);
+  const Actions = ({ m }: { m: Movement }) => (
+    <div className="flex justify-end gap-1">
+      <Button size="sm" variant="ghost" aria-label={`Ver detalle de ${m.typeName}`} title="Ver detalle completo" onClick={() => setDetail(m)}><Eye className="h-3.5 w-3.5" /></Button>
+      {onPrint && (
+        <Button size="sm" variant="ghost" aria-label={`Imprimir comprobante de ${m.typeName}`} title="Imprimir comprobante (media hoja carta)" onClick={() => onPrint(m)}><Printer className="h-3.5 w-3.5" /></Button>
+      )}
+      {m.periodStatus === "OPEN" && (
+        <>
+          <Button size="sm" variant="ghost" aria-label={`Editar ${m.typeName}`} onClick={() => onEdit(m)}><Pencil className="h-3.5 w-3.5" /></Button>
+          <Button size="sm" variant="ghost" aria-label={`Eliminar ${m.typeName}`} onClick={() => onDelete(m)} className="text-danger hover:bg-danger-soft"><Trash2 className="h-3.5 w-3.5" /></Button>
+        </>
+      )}
+    </div>
+  );
   if (!rows.length)
     return <TableWrap><EmptyState icon={ReceiptText} title="Sin registros">No hay movimientos para el período y la búsqueda elegidos.</EmptyState></TableWrap>;
   return (
     <>
-    <TableWrap>
+    {/* Móvil: una tarjeta por registro */}
+    <ul className="space-y-3 md:hidden">
+      {rows.map((m) => (
+        <li key={m.id} className="rounded-xl border border-line bg-surface p-4 shadow-soft">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-medium">{m.typeName}</p>
+              <Badge tone={m.categoryCode === "ESTIPENDIO" ? "primary" : "neutral"}>{m.categoryName}</Badge>
+            </div>
+            <p className="shrink-0 text-right font-semibold tabular-nums">{money(m.amount)}{m.fixedAmount && <span className="ml-1 text-xs font-normal text-muted">(fijo)</span>}</p>
+          </div>
+          <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+            <Detail label="Fecha">{m.date}</Detail>
+            {m.usesDate && <Detail label="Fecha asociada">{m.eventDate}</Detail>}
+            <Detail label="Responsable">{m.responsible}</Detail>
+            <Detail label="Identificación">{m.idType ? `${m.idType} ${m.idNumber ?? ""}` : null}</Detail>
+          </dl>
+          {m.description && <p className="mt-2 line-clamp-2 break-words text-sm text-muted">{m.description}</p>}
+          <div className="mt-3 border-t border-line pt-2"><Actions m={m} /></div>
+        </li>
+      ))}
+    </ul>
+    <TableWrap className="hidden md:block">
       <Table>
         <thead>
           <tr>
-            <Th>Fecha</Th><Th>Tipo</Th>{rows.some((m) => m.usesDate) && <Th>Fecha asociada</Th>}<Th>Responsable</Th><Th>Contacto</Th><Th>Descripción</Th><Th className="text-right">Monto</Th><Th><span className="sr-only">Acciones</span></Th>
+            <Th>Fecha</Th><Th>Tipo</Th>{rows.some((m) => m.usesDate) && <Th>Fecha asociada</Th>}<Th>Responsable</Th><Th>Contacto</Th><Th>Descripción</Th><Th className="text-right">Monto</Th><ThActions><span className="sr-only">Acciones</span></ThActions>
           </tr>
         </thead>
         <tbody>
@@ -48,20 +84,7 @@ export function MovementsTable({ rows, isIncome, onEdit, onDelete, onPrint }: Pr
                 )}
               </Td>
               <Td className="whitespace-nowrap text-right font-medium tabular-nums">{money(m.amount)} {m.fixedAmount && <span className="ml-1 text-xs text-muted">(fijo)</span>}</Td>
-              <Td>
-                <div className="flex justify-end gap-1">
-                  <Button size="sm" variant="ghost" aria-label={`Ver detalle de ${m.typeName}`} title="Ver detalle completo" onClick={() => setDetail(m)}><Eye className="h-3.5 w-3.5" /></Button>
-                  {onPrint && (
-                    <Button size="sm" variant="ghost" aria-label={`Imprimir comprobante de ${m.typeName}`} title="Imprimir comprobante (media hoja carta)" onClick={() => onPrint(m)}><Printer className="h-3.5 w-3.5" /></Button>
-                  )}
-                  {m.periodStatus === "OPEN" && (
-                    <>
-                      <Button size="sm" variant="ghost" aria-label={`Editar ${m.typeName}`} onClick={() => onEdit(m)}><Pencil className="h-3.5 w-3.5" /></Button>
-                      <Button size="sm" variant="ghost" aria-label={`Eliminar ${m.typeName}`} onClick={() => onDelete(m)} className="text-danger hover:bg-danger-soft"><Trash2 className="h-3.5 w-3.5" /></Button>
-                    </>
-                  )}
-                </div>
-              </Td>
+              <TdActions><Actions m={m} /></TdActions>
             </Tr>
           ))}
         </tbody>

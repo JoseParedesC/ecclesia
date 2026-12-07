@@ -41,7 +41,7 @@ export function StipendsReport() {
       <FilterBar onRun={run} onPrint={() => void printStipendReceipts(rows, parish, `Estipendios ${from} a ${to}`)} loading={loading} canPrint={rows.length > 0} error={error}>
         <Input label="Desde" type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
         <Input label="Hasta" type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
-        <Select label="Filtrar por fecha de" value={by} onChange={(e) => setBy(e.target.value as typeof by)} className="w-52">
+        <Select label="Filtrar por fecha de" value={by} onChange={(e) => setBy(e.target.value as typeof by)} className="w-full sm:w-52">
           <option value="intention">Realización de la intención</option>
           <option value="registered">Registro del ingreso</option>
         </Select>

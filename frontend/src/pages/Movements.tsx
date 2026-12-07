@@ -77,13 +77,13 @@ export default function Movements({ kind }: { kind: "incomes" | "expenses" }) {
         title={isIncome ? "Ingresos" : "Egresos"}
         description={period ? `Total del período: ${money(total)}` : undefined}
         actions={
-          <div className="flex flex-wrap items-end gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
             {periods.length > 0 && (
-              <Select label="Período" value={periodId ?? ""} onChange={(e) => choosePeriod(Number(e.target.value))} className="w-56">
+              <Select label="Período" value={periodId ?? ""} onChange={(e) => choosePeriod(Number(e.target.value))} className="w-full sm:w-56">
                 {periods.map((p) => <option key={p.id} value={p.id}>{periodLabel(p)} · {p.status === "OPEN" ? "abierto" : "cerrado"}</option>)}
               </Select>
             )}
-            <Button variant="primary" disabled={!hasOpen} onClick={() => navigate(`${base}/new`)}><Plus className="h-4 w-4" aria-hidden="true" />{isIncome ? "Nuevo ingreso" : "Nuevo egreso"}</Button>
+            <Button variant="primary" className="w-full sm:w-auto" disabled={!hasOpen} onClick={() => navigate(`${base}/new`)}><Plus className="h-4 w-4" aria-hidden="true" />{isIncome ? "Nuevo ingreso" : "Nuevo egreso"}</Button>
           </div>
         }
       />
@@ -93,11 +93,11 @@ export default function Movements({ kind }: { kind: "incomes" | "expenses" }) {
         {periods.length > 0 && !hasOpen && <Alert tone="warning">No hay períodos abiertos: no se pueden registrar movimientos.</Alert>}
         {period?.status === "CLOSED" && <Alert tone="warning">Este período está cerrado: solo lectura.</Alert>}
         <div className="flex flex-wrap items-end gap-3">
-          <div className="relative min-w-[14rem] flex-1">
+          <div className="relative w-full flex-1 sm:min-w-[14rem] sm:w-auto">
             <Search className="pointer-events-none absolute bottom-2.5 left-3 h-4 w-4 text-muted" aria-hidden="true" />
             <Input label="Buscar" placeholder="Responsable, identificación, tipo o descripción" value={search} onChange={(e) => setSearch(e.target.value)} className="[&_input]:pl-9" />
           </div>
-          <Select label="Tipo" value={typeId} onChange={(e) => setTypeId(e.target.value)} className="w-52">
+          <Select label="Tipo" value={typeId} onChange={(e) => setTypeId(e.target.value)} className="w-full sm:w-52">
             <option value="">Todos</option>
             {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </Select>

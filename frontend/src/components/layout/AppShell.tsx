@@ -69,7 +69,7 @@ export function AppShell() {
           <span className="hidden lg:block" />
           <ThemeToggle />
         </header>
-        <main key={pathname} className="mx-auto w-full max-w-5xl animate-fade-in p-4 sm:p-6 print:max-w-none print:p-0">
+        <main key={pathname} className="mx-auto w-full max-w-6xl animate-fade-in p-4 sm:p-6 print:max-w-none print:p-0">
           <Outlet />
         </main>
       </div>

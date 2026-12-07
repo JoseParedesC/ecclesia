@@ -1,5 +1,5 @@
 import { Pencil, Users } from "lucide-react";
-import { Badge, Button, EmptyState, Table, TableWrap, Td, Th, Tr } from "../../components/ui";
+import { Badge, Button, EmptyState, Table, TableWrap, Td, TdActions, Th, ThActions, Tr } from "../../components/ui";
 import type { UserRow } from "../../types";
 import { roleLabel } from "./UserForm";
 
@@ -10,7 +10,7 @@ export function UsersTable({ users, meId, busyId, onEdit, onToggle }: Props) {
   return (
     <TableWrap>
       <Table>
-        <thead><tr><Th>Usuario</Th><Th>Rol</Th><Th>Estado</Th><Th><span className="sr-only">Acciones</span></Th></tr></thead>
+        <thead><tr><Th>Usuario</Th><Th>Rol</Th><Th>Estado</Th><ThActions><span className="sr-only">Acciones</span></ThActions></tr></thead>
         <tbody>
           {users.map((u) => {
             const self = u.id === meId;
@@ -22,12 +22,12 @@ export function UsersTable({ users, meId, busyId, onEdit, onToggle }: Props) {
                 </Td>
                 <Td><Badge tone="primary">{roleLabel(u.role)}</Badge></Td>
                 <Td><Badge tone={u.active ? "success" : "neutral"}>{u.active ? "Activo" : "Inactivo"}</Badge></Td>
-                <Td>
+                <TdActions>
                   <div className="flex justify-end gap-1">
                     <Button size="sm" variant="ghost" aria-label={`Editar ${u.email}`} onClick={() => onEdit(u)}><Pencil className="h-3.5 w-3.5" /></Button>
                     <Button size="sm" variant="ghost" disabled={self} loading={busyId === u.id} onClick={() => onToggle(u)}>{u.active ? "Desactivar" : "Activar"}</Button>
                   </div>
-                </Td>
+                </TdActions>
               </Tr>
             );
           })}

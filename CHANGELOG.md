@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.1
+
+### Nuevo
+- Componente `ReceiptNumbering` (Parroquia → «Consecutivo de comprobantes»): define el consecutivo inicial; si ya hay ingresos pide la fecha desde la que se actualizan, muestra un resumen (cuántos, rango actual y nuevo, cuántos en períodos cerrados) y exige confirmar antes de renumerar.
+
+### Mejorado
+- **Responsive**: encabezados de página, filtros y botones se adaptan al ancho; la paginación se compacta en móvil; las pestañas hacen scroll horizontal; los modales aprovechan mejor la pantalla.
+- **Ingresos y egresos** se muestran como tarjetas en móvil (tabla desde `md`).
+- **Columna de acciones fija** a la derecha (`ThActions`/`TdActions`) en Ingresos/Egresos, Usuarios, Períodos y Valores sugeridos.
+
+### Cambiado
+- `api.ts`: `send` acepta `PUT`.
+
 ## 1.5.0
 
 ### Nuevo

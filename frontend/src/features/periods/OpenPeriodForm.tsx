@@ -12,10 +12,10 @@ export function OpenPeriodForm({ onOpen, busy }: { onOpen: (year: number, month:
     <Card>
       <CardBody>
         <form onSubmit={submit} className="flex flex-wrap items-end gap-4">
-          <Select label="Mes" value={month} onChange={(e) => setMonth(Number(e.target.value))} className="w-44">
+          <Select label="Mes" value={month} onChange={(e) => setMonth(Number(e.target.value))} className="w-full sm:w-44">
             {MONTHS.map((m, i) => <option key={m} value={i + 1} className="capitalize">{m}</option>)}
           </Select>
-          <Input label="Año" type="number" min={2000} max={2100} value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-28" />
+          <Input label="Año" type="number" min={2000} max={2100} value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-full sm:w-28" />
           <Button type="submit" variant="primary" loading={busy}>Abrir período</Button>
         </form>
       </CardBody>

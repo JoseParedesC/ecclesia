@@ -57,11 +57,11 @@ export function MovementsReport({ kind }: { kind: "income" | "expense" }) {
       <FilterBar onRun={run} onPrint={() => printReport(`${title} ${from} a ${to}`)} loading={loading} canPrint={!!result?.rows.length} error={error}>
         <Input label="Desde" type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
         <Input label="Hasta" type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
-        <Select label="Categoría" value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setTypeId(""); }} className="w-44">
+        <Select label="Categoría" value={categoryId} onChange={(e) => { setCategoryId(e.target.value); setTypeId(""); }} className="w-full sm:w-44">
           <option value="">Todas</option>
           {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </Select>
-        <Select label="Tipo" value={typeId} onChange={(e) => setTypeId(e.target.value)} className="w-52">
+        <Select label="Tipo" value={typeId} onChange={(e) => setTypeId(e.target.value)} className="w-full sm:w-52">
           <option value="">Todos</option>
           {typeOptions.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </Select>

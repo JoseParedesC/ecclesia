@@ -56,20 +56,20 @@ export default function Users() {
       <PageHeader
         title="Usuarios"
         description="Solo las personas registradas aquí pueden iniciar sesión con su cuenta de Google. Ves y gestionas únicamente los roles que tu rol puede crear."
-        actions={<Button variant="primary" onClick={() => navigate("/users/new")}><Plus className="h-4 w-4" aria-hidden="true" />Nuevo usuario</Button>}
+        actions={<Button variant="primary" className="w-full sm:w-auto" onClick={() => navigate("/users/new")}><Plus className="h-4 w-4" aria-hidden="true" />Nuevo usuario</Button>}
       />
       <div className="space-y-5">
         {error && <Alert tone="error">{error}</Alert>}
         <div className="flex flex-wrap items-end gap-3">
-          <div className="relative min-w-[14rem] flex-1">
+          <div className="relative w-full flex-1 sm:min-w-[14rem] sm:w-auto">
             <Search className="pointer-events-none absolute bottom-2.5 left-3 h-4 w-4 text-muted" aria-hidden="true" />
             <Input label="Buscar" placeholder="Correo o nombre" value={search} onChange={(e) => setSearch(e.target.value)} className="[&_input]:pl-9" />
           </div>
-          <Select label="Rol" value={role} onChange={(e) => setRole(e.target.value)} className="w-44">
+          <Select label="Rol" value={role} onChange={(e) => setRole(e.target.value)} className="w-full sm:w-44">
             <option value="">Todos</option>
             {allowedRoles.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
           </Select>
-          <Select label="Estado" value={status} onChange={(e) => setStatus(e.target.value)} className="w-40">
+          <Select label="Estado" value={status} onChange={(e) => setStatus(e.target.value)} className="w-full sm:w-40">
             <option value="all">Todos</option><option value="active">Activos</option><option value="inactive">Inactivos</option>
           </Select>
         </div>

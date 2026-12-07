@@ -14,7 +14,7 @@ export function Pagination({ page, pageSize, total, onPage, onPageSize }: Props)
   const nums = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
   return (
     <nav aria-label="Paginación" className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span>Mostrando <b className="text-ink">{from}–{to}</b> de <b className="text-ink">{total}</b></span>
         <label className="flex items-center gap-1.5">
           Filas
@@ -26,10 +26,11 @@ export function Pagination({ page, pageSize, total, onPage, onPageSize }: Props)
           </select>
         </label>
       </div>
-      <div className="flex items-center gap-1">
+      <div className="flex w-full items-center justify-between gap-1 sm:w-auto sm:justify-end">
         <Button size="sm" variant="ghost" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Página anterior"><ChevronLeft className="h-4 w-4" /></Button>
+        <span className="px-2 text-xs sm:hidden">Página <b className="text-ink">{page}</b> de {pages}</span>
         {nums.map((n, i) => (
-          <span key={n} className="flex items-center gap-1">
+          <span key={n} className="hidden items-center gap-1 sm:flex">
             {i > 0 && n - nums[i - 1] > 1 && <span aria-hidden="true">…</span>}
             <Button size="sm" variant={n === page ? "primary" : "ghost"} aria-current={n === page ? "page" : undefined} onClick={() => onPage(n)}>{n}</Button>
           </span>

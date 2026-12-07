@@ -2,7 +2,7 @@ import { HandCoins, RefreshCw, Save } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, send } from "../../api";
 import { useAuth } from "../../auth";
-import { Alert, Badge, Button, Card, CardHeader, EmptyState, MoneyInput, Spinner, Table, Td, Th, Tr, useToast } from "../../components/ui";
+import { Alert, Badge, Button, Card, CardHeader, EmptyState, MoneyInput, Spinner, Table, Td, TdActions, Th, ThActions, Tr, useToast } from "../../components/ui";
 import { money } from "../../format";
 import type { TypeRow } from "../../types";
 
@@ -67,7 +67,7 @@ export function StipendDefaultsPanel({ kind = "income" }: { kind?: "income" | "e
       ) : (
         <div className="overflow-x-auto">
           <Table>
-            <thead><tr><Th>Código</Th><Th>Tipo</Th><Th>Regla</Th><Th className="text-right">Valor sugerido</Th>{canEdit && <Th><span className="sr-only">Acciones</span></Th>}</tr></thead>
+            <thead><tr><Th>Código</Th><Th>Tipo</Th><Th>Regla</Th><Th className="text-right">Valor sugerido</Th>{canEdit && <ThActions><span className="sr-only">Acciones</span></ThActions>}</tr></thead>
             <tbody>
               {rows.map((t) => {
                 const dirty = Number(drafts[t.id] || 0) !== Number(toRaw(t.defaultAmount) || 0);
@@ -87,13 +87,13 @@ export function StipendDefaultsPanel({ kind = "income" }: { kind?: "income" | "e
                       )}
                     </Td>
                     {canEdit && t.defaultAmountEditable && (
-                      <Td>
+                      <TdActions>
                         <div className="flex justify-end">
                           <Button size="sm" variant={dirty ? "primary" : "secondary"} disabled={!t.defaultAmountEditable || !dirty} loading={busyId === t.id} onClick={() => save(t)}>
                             <Save className="h-3.5 w-3.5" aria-hidden="true" />Guardar
                           </Button>
                         </div>
-                      </Td>
+                      </TdActions>
                     )}
                   </Tr>
                 );
