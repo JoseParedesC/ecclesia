@@ -68,6 +68,8 @@ Cada estipendio tiene un formato de impresión propio con la información de la 
 
 ## 5. Maestros
 
+En la pestaña **Formas de pago** se administran los medios con los que se recibe o entrega el dinero (código y nombre). La forma de pago es **obligatoria** al registrar o editar un ingreso o egreso. Si ya tiene movimientos no se elimina ni cambia de código: **desactívala**.
+
 En **Maestros** se administran los **tipos de ingreso** y **tipos de egreso**: código, nombre, categoría (ingreso: Estipendio o Donación; egreso: Servicio o Gasto) y cuenta contable.
 
 - Solo sacerdote, contador y administrador pueden crear o editar.

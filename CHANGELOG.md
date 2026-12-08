@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.0
+
+### Nuevo
+- Maestro **Forma de pago** (Configuración → Maestros → Formas de pago), común a ingresos y egresos. Valores iniciales: Efectivo, Transferencia bancaria, Consignación, Tarjeta y Cheque.
+- El formulario de ingresos y egresos pide la forma de pago (obligatoria); el listado y el detalle la muestran.
+- API: `/payment-methods`. `POST` y `PATCH` de `/incomes` y `/expenses` exigen `paymentMethodId`.
+
+### Notas de actualización
+- La migración corre sola. Los registros anteriores quedan sin forma de pago y se pide al editarlos.
+- Despliega backend y frontend juntos.
+
 ## 1.5.1
 
 ### Nuevo

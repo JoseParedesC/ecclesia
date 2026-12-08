@@ -10,6 +10,7 @@ import { mastersRouter } from "./routes/masters.js";
 import { movementsRouter } from "./routes/movements.js";
 import { parishRouter } from "./routes/parish.js";
 import { receiptsRouter } from "./routes/receipts.js";
+import { paymentMethodsRouter } from "./routes/paymentMethods.js";
 import { periodsRouter } from "./routes/periods.js";
 import { reportsRouter } from "./routes/reports.js";
 import { usersRouter } from "./routes/users.js";
@@ -43,6 +44,7 @@ api.get("/me", (req, res) => void res.json({ ...req.user, creatableRoles: CREATA
 api.use("/categories", categoriesRouter);
 api.use("/income-types", mastersRouter("income"));
 api.use("/expense-types", mastersRouter("expense"));
+api.use("/payment-methods", paymentMethodsRouter);
 api.use("/incomes", movementsRouter("income"));
 api.use("/expenses", movementsRouter("expense"));
 api.use("/periods", periodsRouter);

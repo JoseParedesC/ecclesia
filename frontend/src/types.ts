@@ -20,6 +20,7 @@ export interface TypeRow extends MasterEntity {
   defaultAmount: number | null;
   hasDefaultAmount: boolean; defaultAmountEditable: boolean; usesDate: boolean; dateRequired: boolean;
 }
+export type PaymentMethod = MasterEntity;
 export type IdType = "NIT" | "CC" | "TI";
 export const ID_TYPES: { value: IdType; label: string }[] = [
   { value: "NIT", label: "NIT" }, { value: "CC", label: "CC · Cédula de ciudadanía" }, { value: "TI", label: "TI · Tarjeta de identidad" },
@@ -32,6 +33,8 @@ export interface Movement {
   responsible: string | null; address: string | null; idType: IdType | null; idNumber: string | null;
   phone: string | null; email: string | null;
   receiptNo: number | null; createdAt: string | null; registeredBy: string | null;
+  /** null en registros anteriores a la v1.6 */
+  paymentMethodId: number | null; paymentMethodName: string | null;
 }
 export interface CategoryTotal { code: string; name: string; count: number; total: number }
 export interface Totals {

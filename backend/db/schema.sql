@@ -201,3 +201,26 @@ DO $$ BEGIN
     UPDATE expenses SET event_date = COALESCE(event_date, intention_date);
   END IF;
 END $$;
+
+-- v1.6: maestro "Forma de pago" (común a ingresos y egresos).
+-- Los valores iniciales se cargan solo al crear la tabla: si se eliminan después, no reaparecen al reiniciar.
+DO $$ BEGIN
+  IF to_regclass('payment_methods') IS NULL THEN
+    CREATE TABLE payment_methods (
+      id         SERIAL PRIMARY KEY,
+      code       TEXT NOT NULL UNIQUE,
+      name       TEXT NOT NULL UNIQUE,
+      active     BOOLEAN NOT NULL DEFAULT TRUE,
+      created_by INT REFERENCES users(id),
+      updated_by INT REFERENCES users(id),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    INSERT INTO payment_methods (code, name) VALUES
+      ('EFECTIVO','Efectivo'), ('TRANSFERENCIA','Transferencia bancaria'), ('CONSIGNACION','Consignación'),
+      ('TARJETA','Tarjeta'), ('CHEQUE','Cheque');
+  END IF;
+END $$;
+-- Columnas nulas para no romper filas anteriores; la API la exige en registros nuevos y en ediciones.
+ALTER TABLE incomes  ADD COLUMN IF NOT EXISTS payment_method_id INT REFERENCES payment_methods(id);
+ALTER TABLE expenses ADD COLUMN IF NOT EXISTS payment_method_id INT REFERENCES payment_methods(id);

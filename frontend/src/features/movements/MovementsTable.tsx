@@ -43,6 +43,7 @@ export function MovementsTable({ rows, isIncome, onEdit, onDelete, onPrint }: Pr
           </div>
           <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
             <Detail label="Fecha">{m.date}</Detail>
+            <Detail label="Forma de pago">{m.paymentMethodName}</Detail>
             {m.usesDate && <Detail label="Fecha asociada">{m.eventDate}</Detail>}
             <Detail label="Responsable">{m.responsible}</Detail>
             <Detail label="Identificación">{m.idType ? `${m.idType} ${m.idNumber ?? ""}` : null}</Detail>
@@ -56,7 +57,7 @@ export function MovementsTable({ rows, isIncome, onEdit, onDelete, onPrint }: Pr
       <Table>
         <thead>
           <tr>
-            <Th>Fecha</Th><Th>Tipo</Th>{rows.some((m) => m.usesDate) && <Th>Fecha asociada</Th>}<Th>Responsable</Th><Th>Contacto</Th><Th>Descripción</Th><Th className="text-right">Monto</Th><ThActions><span className="sr-only">Acciones</span></ThActions>
+            <Th>Fecha</Th><Th>Tipo</Th>{rows.some((m) => m.usesDate) && <Th>Fecha asociada</Th>}<Th>Forma de pago</Th><Th>Responsable</Th><Th>Contacto</Th><Th>Descripción</Th><Th className="text-right">Monto</Th><ThActions><span className="sr-only">Acciones</span></ThActions>
           </tr>
         </thead>
         <tbody>
@@ -68,6 +69,7 @@ export function MovementsTable({ rows, isIncome, onEdit, onDelete, onPrint }: Pr
                 <Badge tone={m.categoryCode === "ESTIPENDIO" ? "primary" : "neutral"}>{m.categoryName}</Badge>
               </Td>
               {rows.some((x) => x.usesDate) && <Td className="whitespace-nowrap tabular-nums">{m.usesDate ? m.eventDate ?? "—" : "—"}</Td>}
+              <Td>{m.paymentMethodName ?? "—"}</Td>
               <Td>
                 <p className="font-medium">{m.responsible ?? "—"}</p>
                 {m.idType && <p className="whitespace-nowrap text-xs text-muted">{m.idType} {m.idNumber}</p>}
@@ -99,6 +101,7 @@ export function MovementsTable({ rows, isIncome, onEdit, onDelete, onPrint }: Pr
         <div className="space-y-4">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
             <Detail label="Fecha">{detail.date}</Detail>
+            <Detail label="Forma de pago">{detail.paymentMethodName}</Detail>
             {detail.usesDate && <Detail label="Fecha asociada">{detail.eventDate}</Detail>}
             <Detail label="Categoría">{detail.categoryName}</Detail>
             <Detail label="Monto">{money(detail.amount)}{detail.fixedAmount ? " (fijo)" : ""}</Detail>

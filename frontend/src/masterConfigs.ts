@@ -1,6 +1,6 @@
 import type { MasterCrudConfig } from "@joseparedesc/master-crud";
 import { z } from "zod";
-import type { Category, Role, TypeRow } from "./types";
+import type { Category, PaymentMethod, Role, TypeRow } from "./types";
 
 /**
  * Config de los maestros de Ingresos y Egresos.
@@ -43,3 +43,26 @@ export function buildMasterConfig(kind: "income" | "expense", categories: Catego
     allowDeactivate: true,
   };
 }
+
+export const paymentMethodConfig: MasterCrudConfig<PaymentMethod> = {
+  collection: "payment-methods",
+  title: "Formas de pago",
+  singularTitle: "forma de pago",
+  codeField: "code",
+  nameField: "name",
+  searchableFields: ["code", "name"],
+  columns: [
+    { field: "code", label: "Código" },
+    { field: "name", label: "Nombre" },
+  ],
+  formFields: [
+    { name: "code", label: "Código", type: "text", required: true, disabledOnEdit: true },
+    { name: "name", label: "Nombre", type: "text", required: true },
+  ],
+  validationSchema: z.object({
+    code: z.string().trim().min(1, "Requerido").max(30),
+    name: z.string().trim().min(1, "Requerido").max(120),
+  }),
+  allowDelete: true,
+  allowDeactivate: true,
+};

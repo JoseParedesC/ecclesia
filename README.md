@@ -1,4 +1,4 @@
-# Ecclesia · v1.1.0
+# Ecclesia · v1.6.0
 
 _Finanzas parroquiales_
 

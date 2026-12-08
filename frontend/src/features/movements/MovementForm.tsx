@@ -1,20 +1,20 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Card, CardBody, CardHeader, Input, MoneyInput, Select, Textarea } from "../../components/ui";
 import { pad, today } from "../../format";
-import { ID_TYPES, type IdType, type Movement, type TypeRow } from "../../types";
+import { ID_TYPES, type IdType, type Movement, type PaymentMethod, type TypeRow } from "../../types";
 
 export interface MovementInput {
-  typeId: number; date?: string; amount: number; description: string | null; eventDate?: string | null;
+  typeId: number; paymentMethodId: number; date?: string; amount: number; description: string | null; eventDate?: string | null;
   responsible: string; address: string; idType: IdType; idNumber: string; phone: string; email: string | null;
 }
 /** Rango de fechas permitido: de la primera a la última fecha de los períodos abiertos. */
 export interface DateRange { min: string; max: string }
 interface Props {
-  types: TypeRow[]; range: DateRange; isIncome: boolean; editing: Movement | null;
+  types: TypeRow[]; paymentMethods: PaymentMethod[]; range: DateRange; isIncome: boolean; editing: Movement | null;
   onSubmit: (body: MovementInput) => Promise<void>; onCancel: () => void;
 }
 
-type Errors = Partial<Record<"typeId" | "date" | "amount" | "eventDate" | "description" | "responsible" | "address" | "idType" | "idNumber" | "phone" | "email", string>>;
+type Errors = Partial<Record<"typeId" | "paymentMethodId" | "date" | "amount" | "eventDate" | "description" | "responsible" | "address" | "idType" | "idNumber" | "phone" | "email", string>>;
 
 export function defaultDate({ min, max }: DateRange) {
   const t = new Date();
@@ -31,8 +31,9 @@ export function idNumberError(idType: IdType | "", value: string): string | unde
 }
 
 /** Formulario de ingreso/egreso. Vive en su propia pantalla, separada del listado. */
-export function MovementForm({ types, range, isIncome, editing, onSubmit, onCancel }: Props) {
+export function MovementForm({ types, paymentMethods, range, isIncome, editing, onSubmit, onCancel }: Props) {
   const [typeId, setTypeId] = useState(editing ? String(editing.typeId) : "");
+  const [paymentMethodId, setPaymentMethodId] = useState(editing?.paymentMethodId ? String(editing.paymentMethodId) : "");
   // Ingresos: la fecha de registro es la fecha actual y no se edita. Egresos: la elige quien registra.
   const [date, setDate] = useState(editing?.date ?? (isIncome ? today() : defaultDate(range)));
   const [amount, setAmount] = useState(editing ? String(editing.amount) : "");
@@ -58,6 +59,9 @@ export function MovementForm({ types, range, isIncome, editing, onSubmit, onCanc
   const fixedAmount = hasDefaultAmount && !selected?.defaultAmountEditable;
   const options = types.filter((t) => t.active || String(t.id) === typeId);
 
+  // Activas, más la que ya tenía el registro aunque se haya desactivado
+  const paymentOptions = paymentMethods.filter((p) => p.active || p.id === paymentMethodId);
+
   /** Al elegir un tipo con valor sugerido (estipendios) y crear un ingreso nuevo, propone ese monto si la persona aún no escribió otro. */
   function changeType(id: string) {
     setTypeId(id);
@@ -77,6 +81,7 @@ export function MovementForm({ types, range, isIncome, editing, onSubmit, onCanc
   function validate(): Errors {
     const e: Errors = {};
     if (!typeId) e.typeId = "Selecciona un tipo";
+    if (!paymentMethodId) e.paymentMethodId = "Selecciona la forma de pago";
     if (!isIncome) {
       if (!date) e.date = "La fecha es obligatoria";
       else if (date < range.min || date > range.max) e.date = "La fecha debe estar dentro de un período abierto";
@@ -104,7 +109,7 @@ export function MovementForm({ types, range, isIncome, editing, onSubmit, onCanc
     setSaving(true);
     try {
       await onSubmit({
-        typeId: Number(typeId), ...(isIncome ? {} : { date }), amount: Number(amount), description: description.trim() || null,
+        typeId: Number(typeId), paymentMethodId: Number(paymentMethodId), ...(isIncome ? {} : { date }), amount: Number(amount), description: description.trim() || null,
         ...(usesDate ? { eventDate: eventDate || null } : {}),
         responsible: responsible.trim(), address: address.trim(), idType: idType as IdType, idNumber: idNumber.trim(),
         phone: phone.trim(), email: email.trim() || null,
@@ -131,6 +136,13 @@ export function MovementForm({ types, range, isIncome, editing, onSubmit, onCanc
             ) : (
               <Input label="Fecha" type="date" required min={range.min} max={range.max} value={date} error={errors.date} onChange={(e) => setDate(e.target.value)} />
             )}
+            <Select
+              label="Forma de pago" required value={paymentMethodId} error={errors.paymentMethodId} onChange={(e) => setPaymentMethodId(e.target.value)}
+              hint={paymentOptions.length ? undefined : "No hay formas de pago activas. Créalas en Configuración → Maestros."}
+            >
+              <option value="">Selecciona…</option>
+              {paymentOptions.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </Select>
             <MoneyInput
               label="Monto" required value={amount} error={errors.amount} onValueChange={setAmount}
               disabled={!!fixedAmount}

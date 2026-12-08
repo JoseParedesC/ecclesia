@@ -14,6 +14,7 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida (AAAA-M
 const bodySchema = z
   .object({
     typeId: z.number().int().positive(),
+    paymentMethodId: z.number({ required_error: "La forma de pago es obligatoria", invalid_type_error: "La forma de pago es obligatoria" }).int().positive(),
     date: isoDate.optional(), // en ingresos se ignora: la fecha de registro es la fecha actual y no se edita
     amount: z.number().positive().multipleOf(0.01),
     description: z.string().trim().max(1000).nullish(),
@@ -29,11 +30,13 @@ export function movementsRouter(kind: Kind) {
 
   const select = `SELECT m.id, m.${k.fk} AS "typeId", t.name AS "typeName", c.code AS "categoryCode",
       c.name AS "categoryName", c.has_default_amount AS "hasDefaultAmount", c.default_amount_editable AS "defaultAmountEditable", c.uses_date AS "usesDate", c.date_required AS "dateRequired", t.default_amount AS "defaultAmount", (c.has_default_amount AND NOT c.default_amount_editable) AS "fixedAmount", t.account_code AS "accountCode", m.date, m.amount, m.description,
+      m.payment_method_id AS "paymentMethodId", pm.name AS "paymentMethodName",
       ${intentionSel} AS "eventDate", m.period_id AS "periodId", p.status AS "periodStatus",
       m.responsible_name AS "responsible", m.address, m.id_type AS "idType", m.id_number AS "idNumber",
       m.contact_phone AS "phone", m.email, ${kind === "income" ? "m.receipt_no" : "NULL::int"} AS "receiptNo", m.created_at AS "createdAt", COALESCE(u.name, u.email) AS "registeredBy"
     FROM ${k.mov} m JOIN ${k.type} t ON t.id = m.${k.fk} JOIN ${k.cat} c ON c.id = t.category_id
-    JOIN periods p ON p.id = m.period_id LEFT JOIN users u ON u.id = m.created_by`;
+    JOIN periods p ON p.id = m.period_id LEFT JOIN users u ON u.id = m.created_by
+    LEFT JOIN payment_methods pm ON pm.id = m.payment_method_id`;
 
   /** Valida tipo/categoría y la regla de estipendio. Devuelve valores normalizados. */
   async function normalize(c: PoolClient, b: z.infer<typeof bodySchema>, mustBeActive: boolean, existingAmount?: number) {
@@ -60,15 +63,22 @@ export function movementsRouter(kind: Kind) {
     return { description, eventDate: cfg.uses_date ? b.eventDate ?? null : null };
   }
 
+  /** La forma de pago debe existir; solo se exige activa si es nueva o cambió (no bloquea editar históricos). */
+  async function checkPaymentMethod(c: PoolClient, id: number, currentId?: number | null) {
+    const { rows } = await c.query("SELECT active FROM payment_methods WHERE id = $1", [id]);
+    if (!rows[0]) throw new HttpError(422, "La forma de pago seleccionada no existe.");
+    if (!rows[0].active && id !== currentId) throw new HttpError(422, "La forma de pago seleccionada está inactiva.");
+  }
+
   async function existing(c: PoolClient, id: number) {
     const { rows } = await c.query(
-      `SELECT m.id, m.${k.fk} AS "typeId", m.date, m.amount, p.status, p.year, p.month FROM ${k.mov} m JOIN periods p ON p.id = m.period_id WHERE m.id = $1 FOR UPDATE OF m`,
+      `SELECT m.id, m.${k.fk} AS "typeId", m.payment_method_id AS "paymentMethodId", m.date, m.amount, p.status, p.year, p.month FROM ${k.mov} m JOIN periods p ON p.id = m.period_id WHERE m.id = $1 FOR UPDATE OF m`,
       [id],
     );
     if (!rows[0]) throw new HttpError(404, "Movimiento no encontrado.");
     if (rows[0].status !== "OPEN")
       throw new HttpError(409, `El período ${rows[0].year}-${String(rows[0].month).padStart(2, "0")} está cerrado.`);
-    return rows[0] as { id: number; typeId: number; date: string; amount: number | string };
+    return rows[0] as { id: number; typeId: number; paymentMethodId: number | null; date: string; amount: number | string };
   }
 
   /**
@@ -86,6 +96,7 @@ export function movementsRouter(kind: Kind) {
     const data: Record<string, unknown> = {
       [k.fk]: b.typeId,
       period_id: periodId,
+      payment_method_id: b.paymentMethodId,
       date,
       amount: b.amount,
       description: n.description,
@@ -130,6 +141,7 @@ export function movementsRouter(kind: Kind) {
       const date = movementDate(b);
       const periodId = await requireOpenPeriodForDate(c, date);
       const n = await normalize(c, b, true);
+      await checkPaymentMethod(c, b.paymentMethodId);
       const data: Record<string, unknown> = { ...columns(b, periodId, date, n), created_by: req.user!.id };
       if (kind === "income") data.receipt_no = await nextReceiptNo(c);
       const cols = Object.keys(data);
@@ -150,6 +162,7 @@ export function movementsRouter(kind: Kind) {
       const date = movementDate(b, cur.date);
       const periodId = await requireOpenPeriodForDate(c, date);
       const n = await normalize(c, b, b.typeId !== cur.typeId, b.typeId === cur.typeId ? Number(cur.amount) : undefined);
+      await checkPaymentMethod(c, b.paymentMethodId, cur.paymentMethodId);
       const data = columns(b, periodId, date, n);
       const cols = Object.keys(data);
       await c.query(
