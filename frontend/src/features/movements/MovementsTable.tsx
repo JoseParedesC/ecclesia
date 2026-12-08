@@ -57,27 +57,24 @@ export function MovementsTable({ rows, isIncome, onEdit, onDelete, onPrint }: Pr
       <Table>
         <thead>
           <tr>
-            <Th>Fecha</Th><Th>Tipo</Th>{rows.some((m) => m.usesDate) && <Th>Fecha asociada</Th>}<Th>Forma de pago</Th><Th>Responsable</Th><Th>Contacto</Th><Th>Descripción</Th><Th className="text-right">Monto</Th><ThActions><span className="sr-only">Acciones</span></ThActions>
+            <Th>Fecha</Th><Th>Tipo</Th><Th>Responsable</Th><Th>Descripción</Th><Th className="text-right">Monto</Th><ThActions><span className="sr-only">Acciones</span></ThActions>
           </tr>
         </thead>
         <tbody>
           {rows.map((m) => (
             <Tr key={m.id}>
-              <Td className="whitespace-nowrap tabular-nums">{m.date}</Td>
+              <Td className="whitespace-nowrap tabular-nums">
+                {m.date}
+                {m.usesDate && m.eventDate && <p className="text-xs text-muted">Asociada: {m.eventDate}</p>}
+              </Td>
               <Td>
                 <p className="font-medium">{m.typeName}</p>
                 <Badge tone={m.categoryCode === "ESTIPENDIO" ? "primary" : "neutral"}>{m.categoryName}</Badge>
               </Td>
-              {rows.some((x) => x.usesDate) && <Td className="whitespace-nowrap tabular-nums">{m.usesDate ? m.eventDate ?? "—" : "—"}</Td>}
-              <Td>{m.paymentMethodName ?? "—"}</Td>
               <Td>
                 <p className="font-medium">{m.responsible ?? "—"}</p>
                 {m.idType && <p className="whitespace-nowrap text-xs text-muted">{m.idType} {m.idNumber}</p>}
-              </Td>
-              <Td className="text-muted">
-                <p className="whitespace-nowrap">{m.phone ?? "—"}</p>
-                {m.email && <p className="text-xs">{m.email}</p>}
-                {m.address && <p className="max-w-[12rem] text-xs">{m.address}</p>}
+                {m.phone && <p className="whitespace-nowrap text-xs text-muted">Tel. {m.phone}</p>}
               </Td>
               <Td className="max-w-[16rem] text-muted">
                 {m.description ? <p className="line-clamp-2 break-words" title="Ver descripción completa">{m.description}</p> : "—"}
@@ -85,7 +82,7 @@ export function MovementsTable({ rows, isIncome, onEdit, onDelete, onPrint }: Pr
                   <button type="button" onClick={() => setDetail(m)} className="mt-0.5 text-xs font-semibold text-primary_ hover:underline">Ver completo</button>
                 )}
               </Td>
-              <Td className="whitespace-nowrap text-right font-medium tabular-nums">{money(m.amount)} {m.fixedAmount && <span className="ml-1 text-xs text-muted">(fijo)</span>}</Td>
+              <Td className="whitespace-nowrap text-right font-medium tabular-nums">{money(m.amount)} {m.fixedAmount && <span className="ml-1 text-xs text-muted">(fijo)</span>}<p className="text-xs font-normal text-muted">{m.paymentMethodName ?? "Sin forma de pago"}</p></Td>
               <TdActions><Actions m={m} /></TdActions>
             </Tr>
           ))}

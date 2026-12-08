@@ -8,10 +8,6 @@
   body {
     @apply bg-bg font-sans text-ink antialiased transition-colors duration-base ease-standard;
     font-feature-settings: "cv11", "ss01", "tnum" 0;
-    background-image:
-      radial-gradient(60rem 28rem at 100% -8%, rgb(var(--c-primary-soft) / 0.75), transparent 70%),
-      radial-gradient(40rem 22rem at -10% 110%, rgb(var(--c-primary-soft) / 0.45), transparent 70%);
-    background-attachment: fixed;
   }
   h1, h2, h3 { @apply font-serif font-semibold tracking-tight; }
   ::-webkit-scrollbar { width: 10px; height: 10px; }

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api, send } from "../api";
 import { PageHeader } from "../components/layout/PageHeader";
-import { Alert, Button, Input, Pagination, Select, useConfirm, useToast } from "../components/ui";
+import { Alert, Button, Input, Pagination, Select, Spinner, useConfirm, useToast } from "../components/ui";
 import { MovementsTable } from "../features/movements/MovementsTable";
 import { receiptNumber } from "../features/stipends/StipendReceipt";
 import { money, periodLabel } from "../format";
@@ -27,6 +27,7 @@ export default function Movements({ kind }: { kind: "incomes" | "expenses" }) {
   const [query, setQuery] = useState("");
   const [typeId, setTypeId] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -53,9 +54,15 @@ export default function Movements({ kind }: { kind: "incomes" | "expenses" }) {
   }, [search]);
 
   const load = useCallback(() => {
-    if (periodId === null) return setRows([]);
+    if (periodId === null) { setRows([]); setLoading(false); return; }
+    let stale = false; // evita que una respuesta antigua pise a la del filtro actual
+    setLoading(true); setError("");
     const q = new URLSearchParams({ periodId: String(periodId), search: query, typeId });
-    api<Movement[]>(`/${kind}?${q}`).then(setRows).catch((e) => setError(e.message));
+    api<Movement[]>(`/${kind}?${q}`)
+      .then((r) => { if (!stale) setRows(r); })
+      .catch((e) => { if (!stale) { setRows([]); setError(e.message); } })
+      .finally(() => { if (!stale) setLoading(false); });
+    return () => { stale = true; };
   }, [kind, periodId, query, typeId]);
   useEffect(load, [load]);
   // Al cambiar período, búsqueda, tipo o tamaño de página se vuelve a la primera página
@@ -102,8 +109,8 @@ export default function Movements({ kind }: { kind: "incomes" | "expenses" }) {
             {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </Select>
         </div>
-        <MovementsTable rows={visible} isIncome={isIncome} onDelete={remove} onPrint={(m) => void printStipendReceipts([m], parish, `Estipendio ${receiptNumber(m)}`)} onEdit={(m) => navigate(`${base}/${m.id}/edit`)} />
-        {rows.length > 0 && <Pagination page={current} pageSize={pageSize} total={rows.length} onPage={setPage} onPageSize={setPageSize} />}
+        {loading ? <div role="status" aria-label="Cargando registros" className="flex justify-center py-16 text-primary_"><Spinner className="h-6 w-6" /></div> : <MovementsTable rows={visible} isIncome={isIncome} onDelete={remove} onPrint={(m) => void printStipendReceipts([m], parish, `Estipendio ${receiptNumber(m)}`)} onEdit={(m) => navigate(`${base}/${m.id}/edit`)} />}
+        {!loading && rows.length > 0 && <Pagination page={current} pageSize={pageSize} total={rows.length} onPage={setPage} onPageSize={setPageSize} />}
       </div>
     </>
   );

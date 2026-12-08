@@ -105,7 +105,12 @@ export function MovementForm({ types, paymentMethods, range, isIncome, editing, 
     setError("");
     const found = validate();
     setErrors(found);
-    if (Object.keys(found).length) return;
+    if (Object.keys(found).length) {
+      const form = ev.currentTarget as HTMLFormElement;
+      // Lleva a la persona al primer campo con error (tras pintar los mensajes)
+      requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      return;
+    }
     setSaving(true);
     try {
       await onSubmit({

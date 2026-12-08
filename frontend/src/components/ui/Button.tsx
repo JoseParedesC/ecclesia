@@ -3,10 +3,10 @@ import { cn } from "../../lib/cn";
 import { Spinner } from "./Spinner";
 
 const variants = {
-  primary: "bg-gradient-to-b from-primary to-primary_ text-primary-ink shadow-soft ring-1 ring-inset ring-white/25 hover:brightness-105",
+  primary: "bg-primary text-primary-ink shadow-soft hover:brightness-110",
   secondary: "border border-line bg-surface text-ink shadow-soft hover:border-muted/50 hover:bg-mist",
   ghost: "text-ink hover:bg-mist",
-  danger: "bg-gradient-to-b from-danger to-danger text-primary-ink shadow-soft ring-1 ring-inset ring-white/20 hover:brightness-110",
+  danger: "bg-danger text-primary-ink shadow-soft ring-1 ring-inset ring-white/20 hover:brightness-110",
 } as const;
 const sizes = { sm: "h-8 px-3 text-xs gap-1.5", md: "h-10 px-4 text-sm gap-2" } as const;
 

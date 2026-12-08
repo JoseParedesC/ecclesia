@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0
+
+- UX y accesibilidad: contraste del tema claro, foco en diálogos, teclado en pestañas, salto al contenido, estado de carga en listados, foco en el primer error y tabla de movimientos de 6 columnas.
+
 ## 1.6.0
 
 ### Nuevo

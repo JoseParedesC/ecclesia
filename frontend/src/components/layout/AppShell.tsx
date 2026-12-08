@@ -13,6 +13,11 @@ export function AppShell() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // Configuración se despliega hacia la derecha; Usuarios solo aparece a los roles que pueden crear usuarios
   const nav: NavNode[] = [
@@ -33,6 +38,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)] print:!block">
+      <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2 focus:shadow-card">Saltar al contenido</a>
       <div
         onClick={() => setOpen(false)} aria-hidden="true"
         className={cn("fixed inset-0 z-30 print:hidden bg-ink/40 transition-opacity duration-base lg:hidden", open ? "opacity-100" : "pointer-events-none opacity-0")}
@@ -41,7 +47,7 @@ export function AppShell() {
         className={cn(
           "fixed inset-y-0 left-0 z-40 print:hidden flex w-[16.5rem] flex-col gap-6 border-r border-line bg-surface/95 p-4 shadow-card backdrop-blur",
           "transition-transform duration-slow ease-standard lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:shadow-none",
-          open ? "translate-x-0" : "-translate-x-full",
+          open ? "translate-x-0" : "invisible -translate-x-full lg:visible",
         )}
       >
         <div className="flex items-center justify-between px-1 pt-1">
@@ -50,7 +56,7 @@ export function AppShell() {
         </div>
         <SidebarNav items={nav} />
         <div className="mt-auto flex flex-col gap-3">
-        <NavItem to="/manual" label="How to use" Icon={CircleHelp} />
+        <NavItem to="/manual" label="Cómo usar" Icon={CircleHelp} />
         <div className="flex flex-col gap-3 rounded-xl border border-line bg-mist/70 p-3">
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{me?.name ?? me?.email}</p>
@@ -69,7 +75,7 @@ export function AppShell() {
           <span className="hidden lg:block" />
           <ThemeToggle />
         </header>
-        <main key={pathname} className="mx-auto w-full max-w-6xl animate-fade-in p-4 sm:p-6 print:max-w-none print:p-0">
+        <main id="contenido" tabIndex={-1} key={pathname} className="mx-auto w-full max-w-6xl animate-fade-in p-4 sm:p-6 print:max-w-none print:p-0">
           <Outlet />
         </main>
       </div>

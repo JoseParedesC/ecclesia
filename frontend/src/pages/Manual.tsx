@@ -27,7 +27,7 @@ const faq: [string, string][] = [
 export default function Manual() {
   return (
     <>
-      <PageHeader title="How to use" description="Manual de usuario de Ecclesia: cómo registrar ingresos y egresos, cerrar meses y sacar reportes." />
+      <PageHeader title="Cómo usar" description="Manual de usuario de Ecclesia: cómo registrar ingresos y egresos, cerrar meses y sacar reportes." />
       <div className="space-y-5">
         <nav aria-label="Contenido" className="flex flex-wrap gap-2 print:hidden">
           {toc.map(([id, label]) => (
