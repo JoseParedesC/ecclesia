@@ -31,7 +31,7 @@ export function MovementsTable({ rows, isIncome, onEdit, onDelete, onPrint }: Pr
   return (
     <>
     {/* Móvil: una tarjeta por registro */}
-    <ul className="space-y-3 md:hidden">
+    <ul className="min-h-0 flex-1 space-y-3 overflow-y-auto md:hidden">
       {rows.map((m) => (
         <li key={m.id} className="rounded-xl border border-line bg-surface p-4 shadow-soft">
           <div className="flex items-start justify-between gap-3">
@@ -48,16 +48,16 @@ export function MovementsTable({ rows, isIncome, onEdit, onDelete, onPrint }: Pr
             <Detail label="Responsable">{m.responsible}</Detail>
             <Detail label="Identificación">{m.idType ? `${m.idType} ${m.idNumber ?? ""}` : null}</Detail>
           </dl>
-          {m.description && <p className="mt-2 line-clamp-2 break-words text-sm text-muted">{m.description}</p>}
+          {!isIncome && m.description && <p className="mt-2 line-clamp-2 break-words text-sm text-muted">{m.description}</p>}
           <div className="mt-3 border-t border-line pt-2"><Actions m={m} /></div>
         </li>
       ))}
     </ul>
-    <TableWrap className="hidden md:block">
+    <TableWrap className="hidden min-h-[14rem] flex-1 overflow-auto md:block">
       <Table>
         <thead>
           <tr>
-            <Th>Fecha</Th><Th>Tipo</Th><Th>Responsable</Th><Th>Descripción</Th><Th className="text-right">Monto</Th><ThActions><span className="sr-only">Acciones</span></ThActions>
+            <Th>Fecha</Th><Th>Tipo</Th><Th>Responsable</Th>{!isIncome && <Th>Descripción</Th>}<Th className="text-right">Monto</Th><ThActions><span className="sr-only">Acciones</span></ThActions>
           </tr>
         </thead>
         <tbody>
@@ -76,12 +76,14 @@ export function MovementsTable({ rows, isIncome, onEdit, onDelete, onPrint }: Pr
                 {m.idType && <p className="whitespace-nowrap text-xs text-muted">{m.idType} {m.idNumber}</p>}
                 {m.phone && <p className="whitespace-nowrap text-xs text-muted">Tel. {m.phone}</p>}
               </Td>
-              <Td className="max-w-[16rem] text-muted">
-                {m.description ? <p className="line-clamp-2 break-words" title="Ver descripción completa">{m.description}</p> : "—"}
-                {m.description && m.description.length > 70 && (
-                  <button type="button" onClick={() => setDetail(m)} className="mt-0.5 text-xs font-semibold text-primary_ hover:underline">Ver completo</button>
-                )}
-              </Td>
+              {!isIncome && (
+                <Td className="max-w-[16rem] text-muted">
+                  {m.description ? <p className="line-clamp-2 break-words" title="Ver descripción completa">{m.description}</p> : "—"}
+                  {m.description && m.description.length > 70 && (
+                    <button type="button" onClick={() => setDetail(m)} className="mt-0.5 text-xs font-semibold text-primary_ hover:underline">Ver completo</button>
+                  )}
+                </Td>
+              )}
               <Td className="whitespace-nowrap text-right font-medium tabular-nums">{money(m.amount)} {m.fixedAmount && <span className="ml-1 text-xs text-muted">(fijo)</span>}<p className="text-xs font-normal text-muted">{m.paymentMethodName ?? "Sin forma de pago"}</p></Td>
               <TdActions><Actions m={m} /></TdActions>
             </Tr>

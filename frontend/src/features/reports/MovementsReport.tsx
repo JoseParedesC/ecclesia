@@ -53,7 +53,7 @@ export function MovementsReport({ kind }: { kind: "income" | "expense" }) {
   const typeOptions = types.filter((t) => !categoryId || t.categoryId === categoryId);
 
   return (
-    <div className="space-y-5">
+    <div className="flex min-h-0 flex-1 flex-col gap-5 print:block print:space-y-0">
       <FilterBar onRun={run} onPrint={() => printReport(`${title} ${from} a ${to}`)} loading={loading} canPrint={!!result?.rows.length} error={error}>
         <Input label="Desde" type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
         <Input label="Hasta" type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
@@ -67,9 +67,9 @@ export function MovementsReport({ kind }: { kind: "income" | "expense" }) {
         </Select>
       </FilterBar>
       {result && (
-        <ReportSheet title={title} subtitle={subtitle}>
-          <ReportTable rows={result.rows} showEventDate={cats.some((c) => c.usesDate && (!categoryId || String(c.id) === categoryId))} columns={["date", "type", "category", "account", "eventDate", "responsible", "identification", "description"]} />
-          {result.rows.length > 0 && <TotalsBlock totals={result.totals} />}
+        <ReportSheet fill title={title} subtitle={subtitle}>
+          <ReportTable fill rows={result.rows} showEventDate={cats.some((c) => c.usesDate && (!categoryId || String(c.id) === categoryId))} columns={isIncome ? ["date", "type", "category", "responsible"] : ["date", "type", "category", "account", "eventDate", "responsible", "identification", "description"]} amountLabel={isIncome ? "Valor" : "Monto"} />
+          {result.rows.length > 0 && <div className="shrink-0"><TotalsBlock totals={result.totals} /></div>}
         </ReportSheet>
       )}
     </div>

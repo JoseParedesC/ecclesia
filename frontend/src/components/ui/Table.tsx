@@ -6,14 +6,14 @@ export const TableWrap = ({ className, ...rest }: HTMLAttributes<HTMLDivElement>
 );
 export const Table = ({ className, ...rest }: HTMLAttributes<HTMLTableElement>) => <table className={cn("w-full text-left text-sm", className)} {...rest} />;
 export const Th = ({ className, ...rest }: ThHTMLAttributes<HTMLTableCellElement>) => (
-  <th className={cn("whitespace-nowrap border-b border-line bg-mist/70 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-muted", className)} {...rest} />
+  <th className={cn("sticky top-0 z-10 whitespace-nowrap border-b border-line bg-mist px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-muted", className)} {...rest} />
 );
 export const Tr = ({ className, ...rest }: HTMLAttributes<HTMLTableRowElement>) => (
   <tr className={cn("group animate-fade-in print:break-inside-avoid border-b border-line last:border-0 transition-colors duration-fast hover:bg-primary-soft/40", className)} {...rest} />
 );
 /** Encabezado de la columna de acciones: queda fijo a la derecha al hacer scroll horizontal. */
 export const ThActions = ({ className, ...rest }: ThHTMLAttributes<HTMLTableCellElement>) => (
-  <th className={cn("sticky right-0 z-10 whitespace-nowrap border-b border-line bg-mist px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-muted shadow-[-8px_0_8px_-8px_rgba(15,23,42,0.18)] print:static print:shadow-none", className)} {...rest} />
+  <th className={cn("sticky right-0 top-0 z-20 whitespace-nowrap border-b border-line bg-mist px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-muted shadow-[-8px_0_8px_-8px_rgba(15,23,42,0.18)] print:static print:shadow-none", className)} {...rest} />
 );
 /** Celda de acciones: fija a la derecha, con fondo propio para que no se transparente el contenido que pasa por debajo. */
 export const TdActions = ({ className, ...rest }: TdHTMLAttributes<HTMLTableCellElement>) => (

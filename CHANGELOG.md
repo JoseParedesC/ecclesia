@@ -2,6 +2,8 @@
 
 ## 1.7.0
 
+- Navegación: el menú y la barra superior quedan fijos; en Ingresos, Egresos y reportes de ingresos/egresos solo se desplaza la tabla (encabezados de columna fijos, paginación y totales siempre visibles).
+- Ingresos: el reporte muestra Fecha, Tipo, Categoría, Responsable y Valor; el listado ya no muestra la descripción.
 - Consecutivo de comprobantes: opción «Desde el primer ingreso» para renumerar todos los ingresos sin buscar la fecha.
 - Maestros: los valores sugeridos se ven en la tabla y se definen juntos con «Definir valores».
 - Corregido: no se podía definir el valor de los tipos con monto fijo.

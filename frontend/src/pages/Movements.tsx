@@ -79,7 +79,7 @@ export default function Movements({ kind }: { kind: "incomes" | "expenses" }) {
 
   const hasOpen = periods.some((p) => p.status === "OPEN");
   return (
-    <>
+    <div className="flex h-full flex-col">
       <PageHeader
         title={isIncome ? "Ingresos" : "Egresos"}
         description={period ? `Total del período: ${money(total)}` : undefined}
@@ -94,7 +94,7 @@ export default function Movements({ kind }: { kind: "incomes" | "expenses" }) {
           </div>
         }
       />
-      <div className="space-y-5">
+      <div className="flex min-h-0 flex-1 flex-col gap-5">
         {error && <Alert tone="error">{error}</Alert>}
         {!periods.length && <Alert tone="info">Aún no hay períodos. Abre el primero en la sección Períodos.</Alert>}
         {periods.length > 0 && !hasOpen && <Alert tone="warning">No hay períodos abiertos: no se pueden registrar movimientos.</Alert>}
@@ -112,6 +112,6 @@ export default function Movements({ kind }: { kind: "incomes" | "expenses" }) {
         {loading ? <div role="status" aria-label="Cargando registros" className="flex justify-center py-16 text-primary_"><Spinner className="h-6 w-6" /></div> : <MovementsTable rows={visible} isIncome={isIncome} onDelete={remove} onPrint={(m) => void printStipendReceipts([m], parish, `Estipendio ${receiptNumber(m)}`)} onEdit={(m) => navigate(`${base}/${m.id}/edit`)} />}
         {!loading && rows.length > 0 && <Pagination page={current} pageSize={pageSize} total={rows.length} onPage={setPage} onPageSize={setPageSize} />}
       </div>
-    </>
+    </div>
   );
 }

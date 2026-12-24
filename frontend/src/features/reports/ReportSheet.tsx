@@ -5,13 +5,13 @@ import { useParish } from "../../parish";
 import type { ReportTotals } from "../../types";
 
 /** Hoja del reporte: se ve como documento en pantalla y es lo único que se imprime. */
-export function ReportSheet({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+export function ReportSheet({ title, subtitle, children, fill }: { title: string; subtitle?: string; children: ReactNode; fill?: boolean }) {
   const { me } = useAuth();
   const { parish } = useParish();
   const generated = new Date().toLocaleString("es-CO", { dateStyle: "long", timeStyle: "short" });
   return (
-    <article className="animate-fade-in rounded-lg border border-line bg-surface p-6 shadow-soft print:rounded-none print:border-0 print:p-0 print:shadow-none">
-      <header className="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-line pb-4">
+    <article className={`animate-fade-in rounded-lg ${fill ? "flex min-h-0 flex-1 flex-col print:block" : ""}  border border-line bg-surface p-6 shadow-soft print:rounded-none print:border-0 print:p-0 print:shadow-none`}>
+      <header className="mb-5 shrink-0 flex flex-wrap items-start justify-between gap-4 border-b border-line pb-4">
         <div>
           <div className="mb-2 flex items-center gap-3">
             {parish?.logo && <img src={parish.logo} alt="" className="h-12 w-12 object-contain" />}
