@@ -1,4 +1,5 @@
 import type { MasterCrudConfig } from "@joseparedesc/master-crud";
+import { money } from "./format";
 import { z } from "zod";
 import type { Category, PaymentMethod, Role, TypeRow } from "./types";
 
@@ -20,6 +21,7 @@ export function buildMasterConfig(kind: "income" | "expense", categories: Catego
       { field: "code", label: "Código" },
       { field: "name", label: "Nombre" },
       { field: "categoryName", label: "Categoría" },
+      { field: "defaultAmount", label: "Valor sugerido", render: (v, t) => (!t.hasDefaultAmount ? "—" : v == null ? "Sin definir" : `${money(Number(v))}${t.defaultAmountEditable ? "" : " (fijo)"}`) },
       { field: "accountCode", label: "Cuenta contable", render: (v) => (v ? String(v) : "—") },
     ],
     formFields: [

@@ -90,7 +90,7 @@ export default function Manual() {
           <p>Administran los tipos de ingreso (Estipendio o Donación) y de egreso (Servicio o Gasto), con código, nombre y cuenta contable. En la pestaña <b>Formas de pago</b> se administran los medios con los que se recibe o entrega el dinero (código y nombre).</p>
           <ul>
             <li>La <b>cuenta contable</b> solo la definen el contador y el administrador.</li>
-            <li>El <b>valor sugerido</b> de cada tipo de estipendio se configura en el panel que está debajo de la tabla de ingresos (lo editan sacerdote, contador y administrador). Déjalo vacío para no sugerir ningún monto.</li>
+            <li>El <b>valor sugerido</b> de cada tipo de estipendio se configura con el botón <b>Definir valores</b>, encima de la tabla (lo editan sacerdote, contador y administrador). Déjalo vacío para no sugerir ningún monto.</li>
             <li>Un tipo con movimientos no se elimina ni cambia de código o categoría: <b>desactívalo</b>.</li>
             <li>Una forma de pago con movimientos no se elimina ni cambia de código: <b>desactívala</b>.</li>
           </ul>

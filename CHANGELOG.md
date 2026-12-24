@@ -2,6 +2,9 @@
 
 ## 1.7.0
 
+- Consecutivo de comprobantes: opción «Desde el primer ingreso» para renumerar todos los ingresos sin buscar la fecha.
+- Maestros: los valores sugeridos se ven en la tabla y se definen juntos con «Definir valores».
+- Corregido: no se podía definir el valor de los tipos con monto fijo.
 - UX y accesibilidad: contraste del tema claro, foco en diálogos, teclado en pestañas, salto al contenido, estado de carga en listados, foco en el primer error y tabla de movimientos de 6 columnas.
 
 ## 1.6.0

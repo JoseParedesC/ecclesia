@@ -5,7 +5,7 @@ import { useAuth } from "../auth";
 import { buildMasterConfig, paymentMethodConfig } from "../masterConfigs";
 import { PageHeader } from "../components/layout/PageHeader";
 import { Spinner, Tabs } from "../components/ui";
-import { StipendDefaultsPanel } from "../features/masters/StipendDefaultsPanel";
+import { SuggestedAmounts } from "../features/masters/SuggestedAmounts";
 import type { Category, PaymentMethod, TypeRow } from "../types";
 
 function MasterTab({ kind }: { kind: "income" | "expense" }) {
@@ -45,9 +45,11 @@ function PaymentMethodsTab() {
 
 export default function Masters() {
   const [kind, setKind] = useState<"income" | "expense" | "payment">("income");
+  const [version, setVersion] = useState(0); // recarga la tabla tras guardar valores
+  const { me } = useAuth();
   return (
     <>
-      <PageHeader title="Maestros" description="Tipos de ingreso y de egreso con su categoría, y formas de pago. La cuenta contable la definen el contador y el administrador; los valores sugeridos por categoría se configuran debajo de la tabla." />
+      <PageHeader title="Maestros" description="Tipos de ingreso y de egreso con su categoría, y formas de pago. La cuenta contable la definen el contador y el administrador." />
       <div className="mb-5">
         <Tabs value={kind} onChange={setKind} items={[{ value: "income", label: "Ingresos" }, { value: "expense", label: "Egresos" }, { value: "payment", label: "Formas de pago" }]} />
       </div>
@@ -56,8 +58,10 @@ export default function Masters() {
           <PaymentMethodsTab />
         ) : (
           <>
-            <MasterTab kind={kind} />
-            <StipendDefaultsPanel kind={kind} />
+            {me!.role !== "secretario" && (
+              <div className="mb-3 flex justify-end"><SuggestedAmounts key={kind} kind={kind} onSaved={() => setVersion((v) => v + 1)} /></div>
+            )}
+            <MasterTab key={`${kind}-${version}`} kind={kind} />
           </>
         )}
       </div>

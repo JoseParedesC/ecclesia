@@ -26,6 +26,7 @@ export function ReceiptNumbering() {
   const [loadError, setLoadError] = useState("");
   const [start, setStart] = useState("");
   const [fromDate, setFromDate] = useState("");
+  const [mode, setMode] = useState<"all" | "date">("date"); // all = desde el primer ingreso
   const [errors, setErrors] = useState<{ start?: string; fromDate?: string }>({});
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
@@ -62,7 +63,8 @@ export function ReceiptNumbering() {
     if (!start.trim()) f.start = "El consecutivo inicial es obligatorio";
     else if (!Number.isInteger(n) || n < 1) f.start = "Debe ser un número entero mayor o igual a 1";
     else if (n > 99_999_999) f.start = "Es demasiado grande";
-    if (hasIncomes && !fromDate) f.fromDate = "Indica desde qué fecha se actualizan los consecutivos";
+    const from = mode === "all" ? settings?.firstDate ?? "" : fromDate;
+    if (hasIncomes && !from) f.fromDate = "Indica desde qué fecha se actualizan los consecutivos";
     setErrors(f);
     if (Object.keys(f).length) return;
 
@@ -70,13 +72,13 @@ export function ReceiptNumbering() {
     try {
       if (!hasIncomes) return await save(n, null, false);
       // Simulación: no modifica nada; dice cuántos ingresos cambiarían de número
-      const preview = await send<ReceiptPreview>("/receipts/preview", "POST", { start: n, fromDate });
-      if (preview.affected === 0) return await save(n, fromDate, false); // nada que renumerar: solo se guarda el inicial
+      const preview = await send<ReceiptPreview>("/receipts/preview", "POST", { start: n, fromDate: from });
+      if (preview.affected === 0) return await save(n, from, false); // nada que renumerar: solo se guarda el inicial
       if (preview.maxBefore !== null && n <= preview.maxBefore) {
-        setErrors({ start: `Debe ser mayor a ${preview.maxBefore}, el último número anterior al ${fmtDate(fromDate)}` });
+        setErrors({ start: `Debe ser mayor a ${preview.maxBefore}, el último número anterior al ${fmtDate(from)}` });
         return;
       }
-      setPending({ start: n, fromDate, preview }); // pide confirmación
+      setPending({ start: n, fromDate: from, preview }); // pide confirmación
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -125,6 +127,20 @@ export function ReceiptNumbering() {
                   onChange={(e) => setStart(e.target.value.replace(/\D/g, "").slice(0, 8))}
                 />
                 {hasIncomes && (
+                  <fieldset className="sm:col-span-2">
+                    <legend className="mb-1.5 text-sm font-medium">Actualizar ingresos</legend>
+                    <div className="flex flex-col gap-2 sm:flex-row sm:gap-6">
+                      {([["all", `Desde el primer ingreso (${fmtDate(settings.firstDate)}): todos`], ["date", "Desde una fecha"]] as const).map(([v, label]) => (
+                        <label key={v} className="flex items-center gap-2 text-sm">
+                          <input type="radio" name="receipt-mode" className="h-4 w-4 accent-primary" checked={mode === v} onChange={() => { setMode(v); setErrors((x) => ({ ...x, fromDate: undefined })); }} />
+                          {label}
+                        </label>
+                      ))}
+                    </div>
+                    {mode === "all" && <p className="mt-1.5 text-xs text-muted">Se renumeran todos los ingresos, hasta el {fmtDate(settings.lastDate)}.</p>}
+                  </fieldset>
+                )}
+                {hasIncomes && mode === "date" && (
                   <Input
                     label="Actualizar ingresos desde" type="date" required value={fromDate} error={errors.fromDate}
                     min={settings.firstDate ?? undefined}
@@ -149,8 +165,8 @@ export function ReceiptNumbering() {
         {pending && pv && (
           <div className="space-y-4 text-sm">
             <p>
-              Se renumerarán <strong>{pv.affected}</strong> de {pv.totalIncomes} ingresos, los registrados desde el <strong>{fmtDate(pending.fromDate)}</strong>,
-              en orden de fecha. Los anteriores conservan su número.
+              Se renumerarán <strong>{pv.affected}</strong> de {pv.totalIncomes} ingresos, {pv.affected === pv.totalIncomes ? <>es decir, <strong>todos</strong> (desde el primero, {fmtDate(pending.fromDate)}),</> : <>los registrados desde el <strong>{fmtDate(pending.fromDate)}</strong>,</>}
+              en orden de fecha.{pv.affected < pv.totalIncomes && " Los anteriores conservan su número."}
             </p>
             <div className="grid grid-cols-2 gap-3 rounded-lg border border-line bg-mist/50 p-3">
               <Item label="Rango actual">{fmtNo(pv.firstOld)} → {fmtNo(pv.lastOld)}</Item>
